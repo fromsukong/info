@@ -2,7 +2,7 @@
 
 Source for **fromsukong.com** — the FromSukong site (Thai only):
 
-- `/` — AI-automation funnel (hero + animated demo; every CTA → Fastwork)
+- `/` — Creator profile (hero “เป็นไปได้ไหม…?” + about card, latest post, experiments, follow row)
 - `/about` — Supakone Kongprapan, who he is and what he's building (timeline)
 - `/blog` + `/blog/<slug>` — writing (Thai)
 - `/llms.txt` + `/llms-full.txt` — LLM-readable index / full text, generated at build from `src/pages/llms*.txt.ts` (+ `src/llms-profile.ts`); live blog posts are included automatically
@@ -29,9 +29,9 @@ npm run preview        # serve the production build
 
 ```
 src/
-├── config.ts              # SITE url + FASTWORK_URL + SOCIALS — import, never re-declare
+├── config.ts              # SITE url + SOCIALS — import, never re-declare
 ├── layouts/SiteLayout.astro   # the shell: <head>, SEO/JSON-LD, nav, footer, consent
-├── components/            # SiteNav, SiteFooter, HeroDemo, ConsentBanner
+├── components/            # SiteNav, SiteFooter, HeroDemo (+ HomeAbout), LatestPost, ConsentBanner
 ├── styles/                # tokens.css (tokens) · site.css (shared) · landing.css (home only)
 ├── pages/                 # index, about, blog/*
 └── content/blog/*.md      # blog posts (Astro content collection)
@@ -44,11 +44,11 @@ public/                    # static assets, 404, redirects, sitemap, robots
 | --------------------------------- | ------------------------------------------------- |
 | change colors / radii / shadows   | `src/styles/tokens.css`                           |
 | change nav pill or drawer         | `src/components/SiteNav.astro` (+ `site.css`)     |
-| change the footer / vCard         | `src/components/SiteFooter.astro`                 |
-| change the home hero or demo      | `src/components/HeroDemo.astro` (+ `landing.css`) |
+| change the footer                 | `src/components/SiteFooter.astro`                 |
+| change the home hero or sections  | `src/components/HeroDemo.astro` / `src/pages/index.astro` (+ `landing.css`) |
 | write a blog post                 | add `src/content/blog/<slug>.md` (title, description, pubDate, tags, draft) |
-| edit About content                | `src/pages/about.astro` (SECTIONS in frontmatter) |
-| change the Fastwork link          | `src/config.ts`                                   |
+| edit About content                | `src/pages/about.astro` (TIMELINE in frontmatter) |
+| change a social link              | `src/config.ts`                                   |
 | page `<head>` / SEO / GA4         | `src/layouts/SiteLayout.astro`                    |
 
 Full design rules and the verification checklist: **STYLEGUIDE.md**.

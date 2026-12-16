@@ -1,33 +1,521 @@
 ---
-// Home (Thai) — the Fastwork funnel: centered hero (headline + CTA + "about me"
-// card) followed by the animated automation showcase section.
-// Shell (nav/footer/head) comes from SiteLayout; hero = HeroDemo (+ HomeAbout),
-// showcase = Showcase (+ its engine script); landing-only styles in landing.css.
-import SiteLayout from '../layouts/SiteLayout.astro';
-import HeroDemo from '../components/HeroDemo.astro';
-import Showcase from '../components/Showcase.astro';
-import AuroraBackground from '../components/AuroraBackground.astro';
-import { SITE } from '../config';
+// Name hero (Thai site, owner's English name) — giant SUPAKONE on a
+// cream ground. The owner's transparent torso cutout hangs from a single
+// string anchored at the top and can be dragged around with rope
+// physics (gravity, swing, bouncing off the letter ink, settling on
+// top of it); desktop circled head starts in the (removed) O slot,
+// mobile the bust hangs above the plain PRAME name, resting on it.
+// Only the name, face, rope and its top anchor dot remain:
+// top bar, caption, jp mark and the consent banner were removed
+// at the owner's request (banner component kept, unmounted;
+// GA4 stays in <head>, consent then stays denied for new
+// visitors). Styles: landing.css. The cutout is generated
+// from the owner's uploaded polo portrait (torso crop + background
+// removal); regenerate, don't hand-edit.
+import { Image } from 'astro:assets';
+import person from '../assets/supakone-person.png';
+import '../styles/tokens.css';
 import '../styles/landing.css';
-
-const TITLE = 'FromSukong — Software Engineer รับงาน AI Automation';
-const DESCRIPTION =
-  'Supakone Kongprapan software engineer รับงาน AI automation เช่น แชตบอท LINE ระบบถามตอบความรู้ในทีม และการเชื่อมต่อ API สั่งงานผ่าน Fastwork';
 ---
 
-<SiteLayout
-  title={TITLE}
-  description={DESCRIPTION}
-  canonical={SITE + '/'}
-  ogType="profile"
-  jsonLd={[
-    { '@type': 'ProfilePage', '@id': SITE + '/#page', url: SITE + '/', mainEntity: { '@id': SITE + '/#person' } },
-  ]}
->
-  <main class="home-main">
-    <AuroraBackground />
-    <HeroDemo />
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FromSukong — เป็นไปได้ไหม…? คอนเทนต์ AI จากการลงมือทำจริง</title>
+    <meta
+      name="description"
+      content="Supakone Kongprapan (@fromsukong) วิศวกรซอฟต์แวร์และผู้สร้างคอนเทนต์ภาษาไทย ตั้งคำถามว่า “เป็นไปได้ไหม…?” แล้วลงมือสร้าง AI agents, AI factory และเครื่องมือวางแผนการเงินให้ดูจริง"
+    />
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {
+        'ad_storage': 'denied',
+        'ad_user_data': 'denied',
+        'ad_personalization': 'denied',
+        'analytics_storage': 'denied',
+        'wait_for_update': 500,
+      });
+      try {
+        if (localStorage.getItem('fs-consent') === 'accepted') {
+          gtag('consent', 'update', {'analytics_storage': 'granted'});
+        }
+      } catch (e) {}
+    </script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4R5CYWR2M4"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
 
-    <Showcase />
-  </main>
-</SiteLayout>
+      gtag('config', 'G-4R5CYWR2M4');
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main class="hero">
+      <h1 class="name name-desktop" aria-label="Supakone">SUPAK<span class="o-slot"></span>NE</h1>
+
+      <h1 class="name name-mobile" aria-label="Prame">PRAME</h1>
+
+      <svg class="ropes" aria-hidden="true">
+        <path class="rope rope-1" />
+        <circle class="anchor anchor-1" r="5" />
+      </svg>
+
+      <Image
+        class="drag-person person-desktop"
+        src={person}
+        alt="ศุภกร คงประพันธ์ — ลากเพื่อเล่นได้"
+        widths={[160, 240, 360, 480]}
+        sizes="(max-width: 640px) 36vw, 212px"
+        format="webp"
+        quality={85}
+        loading="eager"
+        draggable={false}
+      />
+      <Image
+        class="drag-person person-mobile"
+        src={person}
+        alt="ศุภกร คงประพันธ์ — ลากเพื่อเล่นได้"
+        widths={[160, 240, 360, 480]}
+        sizes="(max-width: 640px) 36vw, 212px"
+        format="webp"
+        quality={85}
+        loading="eager"
+        draggable={false}
+      />
+
+    </main>
+
+    <script is:inline>
+      // Hanging portrait physics: one rope from a top anchor point
+      // (longer on mobile, hanging with slack just above/on the
+      // name), and the letters as solid ink-shaped objects. Drag
+      // the person, release, and gravity takes over: free fall when
+      // the rope is slack, pendulum swing when taut, bouncing off
+      // the outer strokes of the letters (never inside the ink)
+      // and settling sitting on top of them. A stretched rope does
+      // not snap back to its length: it reels in gradually
+      // (spring-damper with capped shortening speed). The rope
+      // sags (quadratic curve) while slack. While held, letters
+      // do not push back at all: the face can go anywhere, even
+      // into the middle of a letter, and if it is left inside
+      // the text on release it stays stuck there until grabbed.
+      (function () {
+        var hero = document.querySelector('.hero');
+        var rope = hero.querySelector('.rope-1');
+        var anchorDot = hero.querySelector('.anchor-1');
+        var persons = hero.querySelectorAll('.drag-person');
+
+        var el = null, rest = null, anchor = null, ropeLen = 0, attachRest = null;
+        var shapeR = 0;
+        // ink mask of the visible name, MASK_CELL px squares
+        var mask = null, maskW = 0, maskH = 0, MASK_CELL = 3;
+        var dx = 0, dy = 0, vx = 0, vy = 0;
+        var dragging = false, startX = 0, startY = 0, startDx = 0, startDy = 0;
+        var stuck = false; // left inside the ink on release: stays put until grabbed
+        var lastT = 0, loopStarted = false;
+        var G = 1800;
+        var BOUNCE_MIN = 80; // impact speed (px/s) below which no bounce, just rest
+        // Elastic rope: beyond ropeLen a spring-damper pulls the
+        // attach point back, but the shortening speed is capped so
+        // a stretched rope reels in gradually instead of snapping.
+        var ROPE_K = 110;        // spring accel per px of stretch
+        var ROPE_C = 16;         // radial damping
+        var ROPE_REEL_MAX = 900; // px/s, max shortening speed
+        var MOBILE_ROPE_EXTRA = 64; // longer rope on mobile
+
+        function visiblePerson() {
+          for (var i = 0; i < persons.length; i++) {
+            if (getComputedStyle(persons[i]).display !== 'none') return persons[i];
+          }
+          return persons[0];
+        }
+
+        function visibleName() {
+          var names = hero.querySelectorAll('.name');
+          for (var i = 0; i < names.length; i++) {
+            if (getComputedStyle(names[i]).display !== 'none') return names[i];
+          }
+          return names[0];
+        }
+
+        // Rasterize each glyph of the visible name from the real
+        // font into a collision mask in hero coordinates, so the
+        // person collides with the outer contour of every letter.
+        function buildMask() {
+          mask = null;
+          var h1 = visibleName();
+          if (!h1) return;
+          var hRect = hero.getBoundingClientRect();
+          maskW = Math.ceil(hRect.width / MASK_CELL);
+          maskH = Math.ceil(hRect.height / MASK_CELL);
+          mask = new Uint8Array(maskW * maskH);
+          var cs = getComputedStyle(h1);
+          var fontStr = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+          var fontPx = parseFloat(cs.fontSize) || 16;
+          var ctx = document.createElement('canvas').getContext('2d');
+          ctx.font = fontStr;
+          var walker = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+          var node;
+          while ((node = walker.nextNode())) {
+            for (var i = 0; i < node.textContent.length; i++) {
+              var ch = node.textContent[i];
+              var m = ctx.measureText(ch);
+              if (!m.width) continue;
+              var range = document.createRange();
+              range.setStart(node, i);
+              range.setEnd(node, i + 1);
+              var r = range.getBoundingClientRect();
+              if (!r.width) continue;
+              var pad = 6;
+              var asc = m.fontBoundingBoxAscent || m.actualBoundingBoxAscent || fontPx;
+              var desc = m.fontBoundingBoxDescent || m.actualBoundingBoxDescent || 0;
+              var tw = Math.ceil(m.width) + pad * 2;
+              var th = Math.ceil(asc + desc) + pad * 2;
+              var tmp = document.createElement('canvas');
+              tmp.width = tw; tmp.height = th;
+              var tctx = tmp.getContext('2d');
+              tctx.font = fontStr;
+              tctx.textBaseline = 'alphabetic';
+              tctx.fillText(ch, pad, pad + asc);
+              var data;
+              try { data = tctx.getImageData(0, 0, tw, th).data; } catch (e) { continue; }
+              var minX = tw, minY = th, maxX = -1, maxY = -1;
+              for (var y = 0; y < th; y++) {
+                for (var x = 0; x < tw; x++) {
+                  if (data[(y * tw + x) * 4 + 3] > 80) {
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                  }
+                }
+              }
+              if (maxX < 0) continue;
+              // Place the glyph: pen x at the range's left edge.
+              // Baseline sits at range.top + fontBoundingBoxAscent
+              // (range.bottom includes the font descent below the
+              // baseline); ink top = baseline - actual ascent.
+              var offX = (r.left - hRect.left) - pad;
+              var baseline = (r.top - hRect.top) + (m.fontBoundingBoxAscent || 0);
+              var inkTop = m.fontBoundingBoxAscent
+                ? baseline - (m.actualBoundingBoxAscent || 0)
+                : (r.bottom - hRect.top) - (m.actualBoundingBoxAscent || 0);
+              var offY = inkTop - minY;
+              for (var yy = minY; yy <= maxY; yy++) {
+                for (var xx = minX; xx <= maxX; xx++) {
+                  if (data[(yy * tw + xx) * 4 + 3] <= 80) continue;
+                  var cellX = Math.floor((xx + offX) / MASK_CELL);
+                  var cellY = Math.floor((yy + offY) / MASK_CELL);
+                  if (cellX >= 0 && cellY >= 0 && cellX < maskW && cellY < maskH) {
+                    mask[cellY * maskW + cellX] = 1;
+                  }
+                }
+              }
+            }
+          }
+          // Dilate one cell (~3px): contact then rests the person
+          // just above the ink, never visually inside it, even if
+          // glyph placement is a couple of px off.
+          var src = mask.slice();
+          for (var cy = 0; cy < maskH; cy++) {
+            for (var cx = 0; cx < maskW; cx++) {
+              if (!src[cy * maskW + cx]) continue;
+              for (var oy = -1; oy <= 1; oy++) {
+                for (var ox = -1; ox <= 1; ox++) {
+                  var nx = cx + ox, ny = cy + oy;
+                  if (nx >= 0 && ny >= 0 && nx < maskW && ny < maskH) mask[ny * maskW + nx] = 1;
+                }
+              }
+            }
+          }
+        }
+
+        function measure() {
+          el = visiblePerson();
+          if (!el) return;
+          dx = 0; dy = 0; vx = 0; vy = 0;
+          stuck = false;
+          el.style.transform = '';
+          var r = el.getBoundingClientRect();
+          var hRect = hero.getBoundingClientRect();
+          rest = { left: r.left - hRect.left, top: r.top - hRect.top, w: r.width, h: r.height };
+          // Collision shape: capsule of radius shapeR along the
+          // vertical axis. Desktop circle = degenerate capsule;
+          // mobile pill bottom = the capsule's round end.
+          shapeR = Math.max(8, r.width / 2 - 3);
+          var mobile = window.innerWidth <= 640;
+          var cx = rest.left + r.width / 2;
+          anchor = { x: cx, y: mobile ? 58 : 68 };
+          attachRest = { x: cx, y: rest.top + r.height * 0.04 };
+          var nominal = attachRest.y - anchor.y;
+          if (mobile) nominal += MOBILE_ROPE_EXTRA;
+          // Compensate the spring's equilibrium stretch under
+          // gravity (G / ROPE_K px) so the hanging rest pose
+          // stays exactly where the layout puts it.
+          ropeLen = Math.max(40, nominal - G / ROPE_K);
+          buildMask();
+          draw();
+        }
+
+        function draw() {
+          if (!el || !rest || !anchor) return;
+          var ax = attachRest.x + dx;
+          var ay = attachRest.y + dy;
+          var angle = Math.atan2(ax - anchor.x, ay - anchor.y) * 180 / Math.PI;
+          var tilt = Math.max(-14, Math.min(14, angle * 0.45));
+          el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + tilt + 'deg)';
+          var dist = Math.hypot(ax - anchor.x, ay - anchor.y);
+          var sag = dist < ropeLen ? Math.min(70, (ropeLen - dist) * 0.4) : 0;
+          var mx = (anchor.x + ax) / 2;
+          var my = (anchor.y + ay) / 2 + sag;
+          rope.setAttribute('d', 'M ' + anchor.x + ' ' + anchor.y + ' Q ' + mx + ' ' + my + ' ' + ax + ' ' + ay);
+          anchorDot.setAttribute('cx', anchor.x);
+          anchorDot.setAttribute('cy', anchor.y);
+        }
+
+        // Capsule axis (vertical segment) at the current offset.
+        function shapeSegment() {
+          var cx = rest.left + rest.w / 2 + dx;
+          var topY = rest.top + shapeR + dy;
+          var botY = rest.top + rest.h - shapeR + dy;
+          if (botY < topY) botY = topY;
+          return { ax: cx, ay: topY, bx: cx, by: botY };
+        }
+
+        // Deepest ink cell penetrating the capsule, if any.
+        // Normal points from the shape toward the ink cell.
+        function deepestHit(seg) {
+          if (!mask) return null;
+          var minX = Math.max(0, Math.floor((seg.ax - shapeR) / MASK_CELL));
+          var maxX = Math.min(maskW - 1, Math.floor((seg.ax + shapeR) / MASK_CELL));
+          var minY = Math.max(0, Math.floor((Math.min(seg.ay, seg.by) - shapeR) / MASK_CELL));
+          var maxY = Math.min(maskH - 1, Math.floor((Math.max(seg.ay, seg.by) + shapeR) / MASK_CELL));
+          var sx = seg.bx - seg.ax, sy = seg.by - seg.ay;
+          var segLen2 = sx * sx + sy * sy;
+          var best = null;
+          for (var cy = minY; cy <= maxY; cy++) {
+            var py = (cy + 0.5) * MASK_CELL;
+            for (var cx = minX; cx <= maxX; cx++) {
+              if (!mask[cy * maskW + cx]) continue;
+              var px = (cx + 0.5) * MASK_CELL;
+              var t = segLen2 > 0 ? ((px - seg.ax) * sx + (py - seg.ay) * sy) / segLen2 : 0;
+              t = Math.max(0, Math.min(1, t));
+              var qx = seg.ax + sx * t, qy = seg.ay + sy * t;
+              var ddx = px - qx, ddy = py - qy;
+              var dist = Math.sqrt(ddx * ddx + ddy * ddy);
+              if (dist < shapeR) {
+                var depth = shapeR - dist;
+                if (!best || depth > best.depth) {
+                  best = {
+                    depth: depth,
+                    nx: dist > 0.01 ? ddx / dist : 0,
+                    ny: dist > 0.01 ? ddy / dist : -1
+                  };
+                }
+              }
+            }
+          }
+          return best;
+        }
+
+        // Push the person out of the ink. With velocity: reflect
+        // the into-surface speed with restitution (bounce), kill
+        // it outright when gentle (settling), plus contact friction.
+        function resolveMask(withVelocity, dt) {
+          var touched = false;
+          var velApplied = false;
+          for (var iter = 0; iter < 3; iter++) {
+            var hit = deepestHit(shapeSegment());
+            if (!hit) break;
+            touched = true;
+            dx -= hit.nx * hit.depth;
+            dy -= hit.ny * hit.depth;
+            // Velocity response once per substep (first contact);
+            // later iterations are positional only, so friction
+            // does not eat the bounce.
+            if (withVelocity && !velApplied) {
+              velApplied = true;
+              var vn = vx * hit.nx + vy * hit.ny;
+              var gentle = vn > 0 && vn <= BOUNCE_MIN;
+              if (vn > 0) {
+                var e = vn > BOUNCE_MIN ? 0.58 : 0;
+                vx -= (1 + e) * vn * hit.nx;
+                vy -= (1 + e) * vn * hit.ny;
+              }
+              var tx = -hit.ny, ty = hit.nx;
+              var vt = vx * tx + vy * ty;
+              // Gentle contact with ink below acts like static
+              // friction: he sticks and sits on top of the letter
+              // instead of creeping down slopes into the crooks.
+              var supported = gentle && hit.ny > 0.5;
+              var f = supported ? Math.min(0.6, dt * 30) : Math.min(0.3, dt * 9);
+              vx -= vt * tx * f;
+              vy -= vt * ty * f;
+            }
+          }
+          return touched;
+        }
+
+        // Elastic rope: when stretched beyond ropeLen, a spring-
+        // damper pulls the attach point back toward rope length.
+        // The inward radial speed is capped (ROPE_REEL_MAX), so a
+        // heavily stretched rope shortens gradually over a few
+        // hundred ms instead of snapping to rope length instantly.
+        // A far-out safety clamp only guards absurd throws.
+        function applyRopeSpring(h) {
+          var ax = attachRest.x + dx;
+          var ay = attachRest.y + dy;
+          var vxv = ax - anchor.x, vyv = ay - anchor.y;
+          var dist = Math.hypot(vxv, vyv) || 0.001;
+          if (dist <= ropeLen) return;
+          var nx = vxv / dist, ny = vyv / dist;
+          var stretch = dist - ropeLen;
+          var vrad = vx * nx + vy * ny;
+          var accel = -(ROPE_K * stretch + ROPE_C * vrad);
+          vx += accel * nx * h;
+          vy += accel * ny * h;
+          var vrad2 = vx * nx + vy * ny;
+          if (vrad2 < -ROPE_REEL_MAX) {
+            var dv = vrad2 + ROPE_REEL_MAX;
+            vx -= dv * nx;
+            vy -= dv * ny;
+          }
+          var maxDist = ropeLen + 1200;
+          if (dist > maxDist) {
+            ax = anchor.x + nx * maxDist;
+            ay = anchor.y + ny * maxDist;
+            dx = ax - attachRest.x;
+            dy = ay - attachRest.y;
+            var vr = vx * nx + vy * ny;
+            if (vr > 0) { vx -= vr * nx; vy -= vr * ny; }
+          }
+        }
+
+        function step(dt) {
+          var sub = Math.max(1, Math.ceil(dt / (1 / 240)));
+          var h = dt / sub;
+          var hRect = hero.getBoundingClientRect();
+          for (var s = 0; s < sub; s++) {
+            vy += G * h;
+            var damp = Math.exp(-0.3 * h);
+            vx *= damp; vy *= damp;
+            dx += vx * h;
+            dy += vy * h;
+            // hero walls and floor bounce too
+            var left = rest.left + dx;
+            var right = left + rest.w;
+            var bottom = rest.top + rest.h + dy;
+            if (left < 8) { dx += 8 - left; vx = Math.abs(vx) * 0.45; }
+            if (right > hRect.width - 8) { dx -= right - (hRect.width - 8); vx = -Math.abs(vx) * 0.45; }
+            if (bottom > hRect.height - 8) {
+              dy -= bottom - (hRect.height - 8);
+              vy = vy > BOUNCE_MIN ? -vy * 0.5 : 0;
+              vx *= 0.9;
+            }
+            applyRopeSpring(h);
+            resolveMask(true, h);
+          }
+          // Collisions may have shoved the rope taut again; settle.
+          resolveMask(true, h);
+        }
+
+        function loop(t) {
+          requestAnimationFrame(loop);
+          if (!el || !rest) return;
+          var dt = Math.min(0.033, (t - lastT) / 1000 || 0.016);
+          lastT = t;
+          if (!dragging && !stuck) {
+            step(dt);
+          } else if (dragging) {
+            // Holding still before release kills throw velocity,
+            // so a gentle drop falls straight down. While held,
+            // letters never push back: the face can go anywhere,
+            // even into the middle of a letter.
+            var decay = Math.exp(-10 * dt);
+            vx *= decay; vy *= decay;
+          }
+          // stuck: left inside the ink on release, stays put
+          // (rope still drawn) until grabbed again.
+          draw();
+        }
+
+        function clampDrag() {
+          var hRect = hero.getBoundingClientRect();
+          var minDx = 8 - rest.left;
+          var maxDx = (hRect.width - 8) - (rest.left + rest.w);
+          var minDy = 54 - rest.top;
+          var maxDy = (hRect.height - 8) - (rest.top + rest.h);
+          dx = Math.max(minDx, Math.min(maxDx, dx));
+          dy = Math.max(minDy, Math.min(maxDy, dy));
+        }
+
+        function onDown(e) {
+          var p = e.target.closest('.drag-person');
+          if (!p) return;
+          if (p !== el) measure();
+          stuck = false;
+          dragging = true;
+          startX = e.clientX; startY = e.clientY;
+          startDx = dx; startDy = dy;
+          vx = 0; vy = 0;
+          el.classList.add('is-dragging');
+          try { p.setPointerCapture(e.pointerId); } catch (err) {}
+          e.preventDefault();
+        }
+
+        function onMove(e) {
+          if (!dragging || !el) return;
+          var nx = startDx + (e.clientX - startX);
+          var ny = startDy + (e.clientY - startY);
+          vx = vx * 0.65 + (nx - dx) * 0.35 * 60;
+          vy = vy * 0.65 + (ny - dy) * 0.35 * 60;
+          dx = Math.max(-2000, Math.min(2000, nx));
+          dy = Math.max(-2000, Math.min(2000, ny));
+          clampDrag();
+          draw();
+        }
+
+        function onUp() {
+          if (!dragging) return;
+          dragging = false;
+          if (el) el.classList.remove('is-dragging');
+          vx = Math.max(-1800, Math.min(1800, vx));
+          vy = Math.max(-1800, Math.min(1800, vy));
+          // Left inside the text while dragging? Stay stuck there
+          // instead of popping out to the outer contour. Drops
+          // from outside the ink still fall/bounce/settle on top.
+          var seg = shapeSegment();
+          var hit = deepestHit(seg);
+          var midX = Math.floor(seg.ax / MASK_CELL);
+          var midY = Math.floor(((seg.ay + seg.by) / 2) / MASK_CELL);
+          var midInk = mask && midX >= 0 && midY >= 0 && midX < maskW && midY < maskH &&
+            mask[midY * maskW + midX] === 1;
+          if (midInk || (hit && hit.depth > shapeR * 0.35)) {
+            stuck = true;
+            vx = 0; vy = 0;
+          }
+        }
+
+        hero.addEventListener('pointerdown', onDown);
+        window.addEventListener('pointermove', onMove, { passive: true });
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+        window.addEventListener('resize', measure);
+        window.addEventListener('load', measure);
+        measure();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+        if (!loopStarted) { loopStarted = true; lastT = performance.now(); requestAnimationFrame(loop); }
+      })();
+    </script>
+  </body>
+</html>
